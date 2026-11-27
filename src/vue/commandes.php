@@ -1,3 +1,9 @@
+<?php
+/** @var \PDOStatement|false $requeteCommandes */
+assert(isset($requeteCommandes), 'La variable $requeteCommandes doit être définie.');
+assert($requeteCommandes instanceof \PDOStatement || $requeteCommandes === false, 'La variable $requeteCommandes doit être une instance de PDOStatement ou false.');
+?>
+
 <?php $titreOnglet = 'Commandes'; ?>
 <?php ob_start(); ?>
 
@@ -21,15 +27,16 @@
             </tr>
         </thead>
         <tbody style="cursor: pointer;">
-            <!-- Remplacez l'affichage hardcodé par l'affichage dynamique des commandes de l'utilisateur  -->
-            <tr onclick="window.location.href='index.php?action=afficherPageCommande&id=0'">
-                <td>0</td>
-                <td>Développement 47852</td>
-                <td>Client A</td>
-                <td>Vendeur X</td>
-                <td>2025-11-26 17:31:57</td>
-                <td>Livrée</td>
-            </tr>
+            <?php while ($commande = $requeteCommandes->fetch()) { ?>
+                <tr onclick="window.location.href='index.php?action=afficherPageCommande&id=<?php echo $commande['id']; ?>'">
+                    <td><?php echo $commande['id']; ?></td>
+                    <td><?php echo htmlspecialchars($commande['titre']); ?></td>
+                    <td><?php echo htmlspecialchars($commande['client']); ?></td>
+                    <td><?php echo htmlspecialchars($commande['vendeur']); ?></td>
+                    <td><?php echo htmlspecialchars($commande['date_ajout']); ?></td>
+                    <td><?php echo htmlspecialchars($commande['statut']); ?></td>
+                </tr>
+            <?php } ?>
         </tbody>
     </table>
 </div>
