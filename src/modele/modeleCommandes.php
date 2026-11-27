@@ -40,4 +40,23 @@ class ModeleCommandes
 
         return $req;
     }
+
+    public static function ajouterCommande(string $titre, string $description, int $vendeurId, int $clientId)
+    {
+        $connexion = BD::ObtenirConnexion();
+
+        $req = $connexion->prepare(
+            "INSERT INTO commandes (titre, description, vendeurs_utilisateurs_id, clients_utilisateurs_id)
+            VALUES (:titre, :description, :vendeurs_utilisateurs_id, :clients_utilisateurs_id)"
+        );
+
+        $req->bindParam(':titre', $titre);
+        $req->bindParam(':description', $description);
+        $req->bindParam(':vendeurs_utilisateurs_id', $vendeurId);
+        $req->bindParam(':clients_utilisateurs_id', $clientId);
+
+        $req->execute();
+
+        return $connexion->lastInsertId();
+    }
 }

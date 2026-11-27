@@ -56,7 +56,7 @@ function validerDonneesAjouterCommande()
     if (empty($_POST['clientId'])) {
         $erreurs[] = 'Le client est requis.';
     }
-    
+
     if (empty($_POST['titre'])) {
         $erreurs[] = 'Le titre de la commande est requis.';
     } elseif (strlen($_POST['titre']) < 3 || strlen($_POST['titre']) > 255) {
@@ -90,9 +90,31 @@ function ajouterCommande()
     if (!empty($erreurs)) {
         retournerMessageErreurSession($erreurs, 'afficherPageAjouterCommande');
     }
-    $id = 1; // Remplacez par l'id réel de la commande ajoutée après l'insertion dans la base de données
-    // Rediriger vers la page de la commande ajoutée
-    header("Location: index.php?action=afficherPageCommande&id=$id");
+    $connexion = BD::ObtenirConnexion();
+    try {
+        // Utilisation d'une transaction pour garantir l'intégrité des données
+        $connexion->beginTransaction();
+        // Tentative d'ajout de la commande dans la base de données
+        $id = ModeleCommandes::ajouterCommande(
+            $_POST['titre'],
+            $_POST['description'],
+            $_SESSION['utilisateur']['id'],
+            $_POST['clientId']
+        );
+        // Validation finale de la transaction
+        $connexion->commit();
+        // Rediriger vers la page de la commande ajoutée
+        header("Location: index.php?action=afficherPageCommande&id=$id");
+    } catch (PDOException $e) {
+        // En cas d'erreur, annulation des changements SQL
+        if ($connexion->inTransaction()) {
+            $connexion->rollBack();
+        }
+        retournerMessageErreurSession(
+            ['Erreur lors de l\'ajout de la commande. Veuillez réessayer.'],
+            'afficherPageAjouterCommande'
+        );
+    }
 }
 
 function televerserFichiersCommande()
