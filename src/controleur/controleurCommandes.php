@@ -203,7 +203,53 @@ function televerserFichiersCommandeAJAX()
 {
     bloquerSiNonConnecteAJAX();
 
-    echo "Pas encore implémenté.";
+    if (!isset($_GET['id'])) {
+        retournerMessageErreurAJAX(['ID de commande manquant.']);
+    }
+
+    $erreurs = validerDonneesTeleverserFichiersCommande();
+    if (!empty($erreurs)) {
+        retournerMessageErreurAJAX($erreurs);
+    }
+
+    $requeteCommande = ModeleCommandes::obtenirCommande($_GET['id']);
+    $commande = $requeteCommande->fetch();
+
+    if (!$commande) {
+        retournerMessageErreurAJAX(['Commande non trouvée.'], 404);
+    }
+
+    if ($commande['vendeurs_utilisateurs_id'] !== $_SESSION['utilisateur']['id']) {
+        retournerMessageErreurAJAX(['Vous n\'êtes pas autorisé à téléverser des fichiers pour cette commande.'], 403);
+    }
+
+    $connexion = BD::ObtenirConnexion();
+    try {
+        $connexion->beginTransaction();
+        $fichiersTeleverses = obtenirFichiersTeleverses('fichiers');
+        $fichiersEnregistres = enregistrerFichiers($fichiersTeleverses, 'televersements/');
+        foreach ($fichiersEnregistres as $fichier) {
+            ModeleFichiersCommandes::ajouterUnFichier($fichier['nomOriginal'], $fichier['chemin'], $_GET['id']);
+        }
+        $connexion->commit();
+        // Retourner la liste mise à jour des fichiers pour la commande
+        $requeteFichiers = ModeleFichiersCommandes::obtenirFichiersDUneCommande($_GET['id']);
+        require 'vue/fichiersCommande.php';
+    } catch (Exception $e) {
+        if ($connexion->inTransaction()) {
+            $connexion->rollBack();
+        }
+        // Supprimer les fichiers déjà enregistrés
+        foreach ($fichiersEnregistres ?? [] as $fichierEnregistre) {
+            if (is_file($fichierEnregistre['chemin'])) {
+                unlink($fichierEnregistre['chemin']);
+            }
+        }
+        retournerMessageErreurAJAX(
+            ['Une erreur est survenue lors de l\'ajout du fichier.'],
+            500
+        );
+    }
 }
 
 function telechargerFichierCommande()

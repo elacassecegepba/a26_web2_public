@@ -34,21 +34,19 @@ assert($requeteFichiers instanceof PDOStatement, 'La variable $requeteFichiers d
                         <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i></button>
                     </div>
                 </form>
+                <!-- Faites la gestion de téléversement de fichiers de façon asynchrone (AJAX) -->
+                <form id="formulaireTeleversementAJAX" class="needs-validation" novalidate data-commande-id="<?php echo $commande['id']; ?>">
+                    <div class="input-group">
+                        <span class="input-group-text text-bg-info">AJAX</span>
+                        <input class="form-control flex-fill" type="file" name="fichiers[]" multiple required accept=".png, .jpg, .jpeg, .pdf, .docx, .txt">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i></button>
+                    </div>
+                </form>
+                <div id="reponseAJAX"></div>
             <?php } ?>
-            <!-- Faites la gestion de téléversement de fichiers de façon asynchrone (AJAX) -->
-            <form id="formulaireTeleversementAJAX">
-                <div class="input-group">
-                    <span class="input-group-text text-bg-info">AJAX</span>
-                    <input class="form-control flex-fill" type="file">
-                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i></button>
-                </div>
-            </form>
-            <div id="reponseAJAX"></div>
             <!-- Affichage des fichiers téléversés sous forme de liste -->
             <ul id="fichiers">
-                <?php while ($fichier = $requeteFichiers->fetch()) { ?>
-                    <li><a href="index.php?action=telechargerFichierCommande&id=<?php echo $fichier['id']; ?>"><?php echo htmlspecialchars($fichier['nom_fichier']); ?></a></li>
-                <?php } ?>
+                <?php require 'vue/fichiersCommande.php'; ?>
             </ul>
         </div>
     </div>
