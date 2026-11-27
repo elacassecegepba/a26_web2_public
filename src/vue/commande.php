@@ -26,13 +26,15 @@ assert($requeteFichiers instanceof PDOStatement, 'La variable $requeteFichiers d
             <p id="description" class="card-text ms-2 mb-0"><?php echo htmlspecialchars($commande['description']); ?></p>
             <label for="fichiers"><strong>Fichiers&nbsp;:</strong></label>
             <!-- Faites la gestion de téléversement de fichiers de façon classique (formulaire) -->
-            <form id="formulaireTeleversement" class="mb-2">
-                <div class="input-group">
-                    <span class="input-group-text text-bg-info">Form</span>
-                    <input class="form-control flex-fill" type="file">
-                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i></button>
-                </div>
-            </form>
+            <?php if ($_SESSION['utilisateur']['role'] === 'vendeur') { ?>
+                <form id="formulaireTeleversement" class="needs-validation mb-2" novalidate enctype="multipart/form-data" method="post" action="index.php?action=televerserFichiersCommande&id=<?php echo $commande['id']; ?>">
+                    <div class="input-group">
+                        <span class="input-group-text text-bg-info">Form</span>
+                        <input class="form-control flex-fill" type="file" name="fichiers[]" multiple required accept=".png, .jpg, .jpeg, .pdf, .docx, .txt">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i></button>
+                    </div>
+                </form>
+            <?php } ?>
             <!-- Faites la gestion de téléversement de fichiers de façon asynchrone (AJAX) -->
             <form id="formulaireTeleversementAJAX">
                 <div class="input-group">

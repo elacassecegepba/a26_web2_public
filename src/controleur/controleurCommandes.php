@@ -124,11 +124,79 @@ function ajouterCommande()
     }
 }
 
+function validerDonneesTeleverserFichiersCommande()
+{
+    $erreurs = [];
+
+    $fichiersTeleverses = obtenirFichiersTeleverses('fichiers');
+    if (empty($fichiersTeleverses)) {
+        $erreurs[] = "Aucun fichier n'a été téléversé.";
+    } else {
+        foreach ($fichiersTeleverses as $fichier) {
+            $resultatValidation = validerFichierTeleverse($fichier, [
+                'tailleMax' => 3 * 1024 * 1024, // 3MB
+                'extensionsAutorisees' => ['png', 'jpg', 'jpeg', 'pdf', 'docx', 'txt'],
+                'mimeTypesAutorisees' => ['image/png', 'image/jpeg', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'],
+            ]);
+
+            if (!$resultatValidation['estValide']) {
+                $erreurs = [...$erreurs, ...$resultatValidation['erreurs']];
+            }
+        }
+    }
+
+    return $erreurs;
+}
+
 function televerserFichiersCommande()
 {
     bloquerSiNonConnecte();
 
-    echo "Pas encore implémenté.";
+    if (!isset($_GET['id'])) {
+        retournerMessageErreurSession(['ID de commande manquant.'], 'afficherPageCommandes');
+    }
+
+    $erreurs = validerDonneesTeleverserFichiersCommande();
+    if (!empty($erreurs)) {
+        retournerMessageErreurSession($erreurs, 'afficherPageCommande&id=' . $_GET['id']);
+    }
+
+    $requeteCommande = ModeleCommandes::obtenirCommande($_GET['id']);
+    $commande = $requeteCommande->fetch();
+
+    if (!$commande) {
+        retournerMessageErreurSession(['Commande non trouvée.'], 'afficherPageCommandes');
+    }
+
+    if ($commande['vendeurs_utilisateurs_id'] !== $_SESSION['utilisateur']['id']) {
+        retournerMessageErreurSession(['Vous n\'êtes pas autorisé à téléverser des fichiers pour cette commande.'], 'afficherPageCommandes');
+    }
+
+    $connexion = BD::ObtenirConnexion();
+    try {
+        $connexion->beginTransaction();
+        $fichiersTeleverses = obtenirFichiersTeleverses('fichiers');
+        $fichiersEnregistres = enregistrerFichiers($fichiersTeleverses, 'televersements/');
+        foreach ($fichiersEnregistres as $fichier) {
+            ModeleFichiersCommandes::ajouterUnFichier($fichier['nomOriginal'], $fichier['chemin'], $_GET['id']);
+        }
+        $connexion->commit();
+        header('Location: index.php?action=afficherPageCommande&id=' . $_GET['id']);
+    } catch (Exception $e) {
+        if ($connexion->inTransaction()) {
+            $connexion->rollBack();
+        }
+        // Supprimer les fichiers déjà enregistrés
+        foreach ($fichiersEnregistres ?? [] as $fichierEnregistre) {
+            if (is_file($fichierEnregistre['chemin'])) {
+                unlink($fichierEnregistre['chemin']);
+            }
+        }
+        retournerMessageErreurSession(
+            ['Une erreur est survenue lors de l\'ajout du fichier.'],
+            'afficherPageCommande&id=' . $_GET['id']
+        );
+    }
 }
 
 function televerserFichiersCommandeAJAX()
@@ -141,7 +209,7 @@ function televerserFichiersCommandeAJAX()
 function telechargerFichierCommande()
 {
     bloquerSiNonConnecte();
-    
+
     if (!isset($_GET['id'])) {
         retournerMessageErreurSession(['ID de fichier manquant.'], 'afficherPageCommandes');
     }
