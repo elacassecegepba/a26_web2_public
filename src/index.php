@@ -57,6 +57,9 @@ try {
         case 'televerserFichiersCommandeAJAX':
             televerserFichiersCommandeAJAX();
             break;
+        case 'telechargerFichierCommande':
+            telechargerFichierCommande();
+            break;
         default:
             throw new Exception('404 : Action non supportée');
     }

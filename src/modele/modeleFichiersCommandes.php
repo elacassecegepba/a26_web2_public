@@ -33,4 +33,18 @@ class ModeleFichiersCommandes
 
         return $req;
     }
+    
+    public static function obtenirFichierParId(int $fichierId)
+    {
+        $connexion = BD::ObtenirConnexion();
+
+        $req = $connexion->prepare(
+            "SELECT * FROM fichiers_commandes WHERE id = :id"
+        );
+
+        $req->bindParam(':id', $fichierId);
+        $req->execute();
+
+        return $req;
+    }
 }

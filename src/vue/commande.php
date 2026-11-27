@@ -45,7 +45,7 @@ assert($requeteFichiers instanceof PDOStatement, 'La variable $requeteFichiers d
             <!-- Affichage des fichiers téléversés sous forme de liste -->
             <ul id="fichiers">
                 <?php while ($fichier = $requeteFichiers->fetch()) { ?>
-                    <li><a href="#"><?php echo htmlspecialchars($fichier['nom_fichier']); ?></a></li>
+                    <li><a href="index.php?action=telechargerFichierCommande&id=<?php echo $fichier['id']; ?>"><?php echo htmlspecialchars($fichier['nom_fichier']); ?></a></li>
                 <?php } ?>
             </ul>
         </div>

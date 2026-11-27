@@ -137,3 +137,31 @@ function televerserFichiersCommandeAJAX()
 
     echo "Pas encore implémenté.";
 }
+
+function telechargerFichierCommande()
+{
+    bloquerSiNonConnecte();
+    
+    if (!isset($_GET['id'])) {
+        retournerMessageErreurSession(['ID de fichier manquant.'], 'afficherPageCommandes');
+    }
+
+    $requeteFichier = ModeleFichiersCommandes::obtenirFichierParId($_GET['id']);
+    $fichier = $requeteFichier->fetch();
+
+    if (!$fichier) {
+        retournerMessageErreurSession(['Fichier non trouvé.'], 'afficherPageCommandes');
+    }
+
+    $requeteCommande = ModeleCommandes::obtenirCommande($fichier['commandes_id']);
+    $commande = $requeteCommande->fetch();
+
+    if (
+        $commande['clients_utilisateurs_id'] !== $_SESSION['utilisateur']['id'] &&
+        $commande['vendeurs_utilisateurs_id'] !== $_SESSION['utilisateur']['id']
+    ) {
+        retournerMessageErreurSession(['Vous n\'êtes pas autorisé à télécharger ce fichier.'], 'afficherPageCommandes');
+    }
+
+    telechargerFichier($fichier['chemin_fichier'], $fichier['nom_fichier']);
+}
