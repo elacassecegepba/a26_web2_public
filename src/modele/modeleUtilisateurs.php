@@ -10,7 +10,10 @@ class ModeleUtilisateurs
 
         // Préparation de la requête SQL avec un paramètre nommé
         $req = $connexion->prepare(
-            "SELECT * FROM utilisateurs WHERE nom = :nom"
+            "SELECT utilisateurs.*, roles_utilisateurs.nom AS role
+            FROM utilisateurs
+                INNER JOIN roles_utilisateurs ON utilisateurs.roles_utilisateurs_id = roles_utilisateurs.id
+            WHERE utilisateurs.nom = :nom"
         );
 
         // Liaison des paramètres nommés avec les variables PHP

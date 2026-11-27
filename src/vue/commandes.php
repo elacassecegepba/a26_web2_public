@@ -11,7 +11,9 @@ assert($requeteCommandes instanceof \PDOStatement || $requeteCommandes === false
     <div class="position-relative">
         <h1 class="text-center"><?php echo $titreOnglet; ?></h1>
         <!-- Seuls les vendeurs peuvent ajouter des commandes. -->
-        <a href="index.php?action=afficherPageAjouterCommande" class="btn btn-success position-absolute" style="right: 0px; top: 50%; transform: translateY(-50%);" title="Ajouter une commande" role="button"><i class="fa-solid fa-plus"></i></a>
+        <?php if ($_SESSION['utilisateur']['role'] === 'vendeur') { ?>
+            <a href="index.php?action=afficherPageAjouterCommande" class="btn btn-success position-absolute" style="right: 0px; top: 50%; transform: translateY(-50%);" title="Ajouter une commande" role="button"><i class="fa-solid fa-plus"></i></a>
+        <?php } ?>
     </div>
     <?php afficherErreurSession(); ?>
 
