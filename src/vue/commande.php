@@ -2,6 +2,10 @@
 /** @var array $commande */
 assert(isset($commande), 'La variable $commande doit être définie.');
 assert(is_array($commande), 'La variable $commande doit être un tableau.');
+
+/** @var PDOStatement $requeteFichiers */
+assert(isset($requeteFichiers), 'La variable $requeteFichiers doit être définie.');
+assert($requeteFichiers instanceof PDOStatement, 'La variable $requeteFichiers doit être une instance de PDOStatement.');
 ?>
 
 <?php $titreOnglet = 'Commande ' . $commande['id']; ?>
@@ -11,16 +15,15 @@ assert(is_array($commande), 'La variable $commande doit être un tableau.');
     <?php afficherErreurSession(); ?>
 
     <div class="card">
-        <!-- Remplacez l'affichage hardcodé par l'affichage dynamique de la commande  -->
         <div id="commande" class="card-body position-relative">
-            <div class="position-absolute top-0 end-0 pe-2" title="Id de la commande">Id de la commande</div>
-            <h2 class="card-title text-center">Titre de la commande</h2>
-            <div><strong>Client&nbsp;:</strong> Nom du client</div>
-            <div><strong>Statut&nbsp;:</strong> Statut de la commande</div>
-            <div><strong>Vendeur&nbsp;:</strong> Nom du vendeur</div>
-            <div><strong>Date d'ajout&nbsp;:</strong> Date d'ajout de la commande</div>
+            <div class="position-absolute top-0 end-0 pe-2" title="Id de la commande"><?php echo $commande['id']; ?></div>
+            <h2 class="card-title text-center"><?php echo htmlspecialchars($commande['titre']); ?></h2>
+            <div><strong>Client&nbsp;:</strong> <?php echo htmlspecialchars($commande['client']); ?></div>
+            <div><strong>Statut&nbsp;:</strong> <?php echo $commande['statut']; ?></div>
+            <div><strong>Vendeur&nbsp;:</strong> <?php echo htmlspecialchars($commande['vendeur']); ?></div>
+            <div><strong>Date d'ajout&nbsp;:</strong> <?php echo $commande['date_ajout']; ?></div>
             <label for="description"><strong>Description&nbsp;:</strong></label>
-            <p id="description" class="card-text ms-2 mb-0">Description de la commande</p>
+            <p id="description" class="card-text ms-2 mb-0"><?php echo htmlspecialchars($commande['description']); ?></p>
             <label for="fichiers"><strong>Fichiers&nbsp;:</strong></label>
             <!-- Faites la gestion de téléversement de fichiers de façon classique (formulaire) -->
             <form id="formulaireTeleversement" class="mb-2">
@@ -41,9 +44,9 @@ assert(is_array($commande), 'La variable $commande doit être un tableau.');
             <div id="reponseAJAX"></div>
             <!-- Affichage des fichiers téléversés sous forme de liste -->
             <ul id="fichiers">
-                <li><a href="#">fichier1.txt</a></li>
-                <li><a href="#">image2.png</a></li>
-                <li><a href="#">document3.pdf</a></li>
+                <?php while ($fichier = $requeteFichiers->fetch()) { ?>
+                    <li><a href="#"><?php echo htmlspecialchars($fichier['nom_fichier']); ?></a></li>
+                <?php } ?>
             </ul>
         </div>
     </div>
