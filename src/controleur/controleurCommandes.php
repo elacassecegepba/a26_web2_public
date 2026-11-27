@@ -17,6 +17,13 @@ function afficherPageCommande()
         retournerMessageErreurSession(['Commande non trouvée.'], 'afficherPageCommandes');
     }
 
+    if (
+        $commande['clients_utilisateurs_id'] !== $_SESSION['utilisateur']['id'] &&
+        $commande['vendeurs_utilisateurs_id'] !== $_SESSION['utilisateur']['id']
+    ) {
+        retournerMessageErreurSession(['Vous n\'êtes pas autorisé à voir cette commande.'], 'afficherPageCommandes');
+    }
+
     $requeteFichiers = ModeleFichiersCommandes::obtenirFichiersDUneCommande($_GET['id']);
 
     require 'vue/commande.php';
