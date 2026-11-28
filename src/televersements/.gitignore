@@ -1,0 +1,9 @@
+# Ignore tous les fichiers sauf le fichier .gitignore lui-même.
+*
+!.gitignore
+
+# Garde les fichiers qui sont dans le seed de la base de données.
+!commande1_fichier1.txt
+!commande1_image2.png
+!commande2_document3.pdf
+!commande3_fichier4.docx
